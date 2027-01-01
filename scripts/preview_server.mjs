@@ -65,5 +65,7 @@ createServer(async (request, response) => {
 
   let body = await readFile(new URL(name, PUBLIC_DIR), 'utf8');
   if (name === 'index.html') body = body.replace('</body>', `${buildToolbar(url.searchParams.get('demo') ?? 'ok')}</body>`);
+  // 預覽改讀假資料，不連到真正的狀態檔。
+  if (name === 'app.js') body = body.replace(/https:\/\/raw\.githubusercontent\.com[^']+/, 'status.json');
   return send(200, TYPES[extname(name)], body);
 }).listen(PORT, '127.0.0.1', () => console.log(`預覽：http://localhost:${PORT}`));

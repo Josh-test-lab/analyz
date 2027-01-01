@@ -22,6 +22,20 @@ node scripts/preview_server.mjs
 node --test tests/*.test.mjs
 ```
 
+## 狀態檢查
+
+`.github/workflows/check.yml` 約每 30 分鐘執行 `scripts/check_services.mjs`，把結果寫到 `status` 分支的 `status.json`，網頁再直接讀取。停班課的兩項約每小時檢查一次。
+
+需要在 repo 的 Settings → Secrets and variables → Actions 設定：
+
+| 名稱 | 內容 |
+|---|---|
+| `HARVEST_STATUS_URL` | Harvest 的狀態網址 |
+| `CLOSURE_BACKUP_URL` | 停班課備援 API 網址 |
+| `COUNTER_URL` | 瀏覽計數器網址（只會檢查首頁） |
+
+沒有設定的項目會顯示「狀態未更新」。執行紀錄是公開的，程式只輸出服務代號與狀態。
+
 ## 部署
 
 Cloudflare Pages 連接本 repo，推送到 `main` 後自動部署。沒有建置指令，輸出資料夾為 `public`。

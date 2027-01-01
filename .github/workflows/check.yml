@@ -1,0 +1,41 @@
+name: 檢查服務狀態
+
+on:
+  schedule:
+    # 避開整點壅塞；GitHub 可能延遲執行
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check-services
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 檢查服務
+        env:
+          HARVEST_STATUS_URL: ${{ secrets.HARVEST_STATUS_URL }}
+          CLOSURE_BACKUP_URL: ${{ secrets.CLOSURE_BACKUP_URL }}
+          COUNTER_URL: ${{ secrets.COUNTER_URL }}
+        run: |
+          if git fetch --quiet --depth=1 origin status; then
+            git show FETCH_HEAD:status.json > previous.json
+          fi
+          node scripts/check_services.mjs previous.json status.json
+
+      # 每次都用沒有上一版的 commit 覆蓋 status 分支，歷史不會變長
+      - name: 更新 status 分支
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          blob=$(git hash-object -w status.json)
+          tree=$(printf '100644 blob %s\tstatus.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" -m '更新: 服務狀態')
+          git push --quiet --force origin "$commit:refs/heads/status"

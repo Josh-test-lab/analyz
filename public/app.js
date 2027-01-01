@@ -2,8 +2,8 @@ import { renderSky } from './sky.js';
 import { LABELS, resolveState, summarize } from './status.js';
 import { drawWires } from './wires.js';
 
-// 上線前改為 status 分支的 raw.githubusercontent.com 網址；不可指向 workers.dev，以免訪客耗用共用額度。
-const STATUS_URL = 'status.json';
+// 由 GitHub Actions 更新；不可指向 workers.dev，以免訪客耗用共用額度。
+const STATUS_URL = 'https://raw.githubusercontent.com/Josh-test-lab/analyz/status/status.json';
 const services = [...document.querySelectorAll('.service')];
 
 async function loadStatus() {
