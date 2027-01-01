@@ -215,7 +215,7 @@ footer nav a { padding: 8px 0; text-underline-offset: 5px; }
   .floor .card { bottom: auto; top: 50%; left: calc(100% - 12%); translate: 0 -50%; }
 }
 @media (max-width: 820px) {
-  .town { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; padding: 84px 14px var(--road); }
+  .town { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; padding: 84px 14px var(--road); background: linear-gradient(transparent 559px, var(--hill) 0); }
   .tower { grid-column: 1 / -1; width: 68%; max-width: 340px; margin-bottom: 92px; }
   .tower .shadow { height: 32px; }
   /* 備援移到右邊，訊號線才能從大樓兩側分開接下來 */
