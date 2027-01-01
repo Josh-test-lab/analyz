@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analyz 服務</title>
+<meta name="description" content="我的網站與公開服務，以及目前能不能使用。">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#24132c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23402347'/%3E%3Cpath d='M9 7h6v8H9zM17 7h6v8h-6zM9 18h6v8H9z' fill='%23ffc861'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body class="scene">
+<!-- 天空：位置與顏色由 sky.js 依台灣時間更新；沒有 JavaScript 時顯示傍晚 -->
+<div class="sky" aria-hidden="true">
+  <svg class="stars" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMin slice"><circle cx="331" cy="77" r="1.3"/><circle cx="666" cy="24" r="1"/><circle cx="840" cy="274" r="1"/><circle cx="374" cy="298" r="1"/><circle cx="931" cy="259" r="1"/><circle cx="38" cy="44" r="1.3"/><circle cx="428" cy="35" r="1"/><circle cx="92" cy="282" r="1.3"/><circle cx="60" cy="289" r="1"/><circle cx="970" cy="114" r="1.8"/><circle cx="642" cy="298" r="1"/><circle cx="590" cy="299" r="1.3"/><circle cx="50" cy="113" r="1"/><circle cx="570" cy="68" r="1.3"/><circle cx="429" cy="73" r="1.8"/><circle cx="120" cy="292" r="1.3"/><circle cx="573" cy="417" r="1.8"/><circle cx="185" cy="52" r="1.8"/><circle cx="584" cy="327" r="1"/><circle cx="381" cy="49" r="1.8"/><circle cx="729" cy="32" r="1.8"/><circle cx="61" cy="316" r="1"/><circle cx="508" cy="348" r="1.8"/><circle cx="437" cy="397" r="1.3"/><circle cx="476" cy="299" r="1.3"/><circle cx="370" cy="153" r="1"/><circle cx="813" cy="92" r="1.8"/><circle cx="798" cy="124" r="1"/><circle cx="588" cy="153" r="1.8"/><circle cx="506" cy="175" r="1.8"/><circle cx="459" cy="147" r="1.8"/><circle cx="74" cy="60" r="1.8"/><circle cx="428" cy="84" r="1.3"/><circle cx="155" cy="250" r="1.3"/><circle cx="40" cy="342" r="1"/><circle cx="782" cy="285" r="1.8"/><circle cx="808" cy="418" r="1.3"/><circle cx="348" cy="355" r="1.3"/><circle cx="608" cy="254" r="1.8"/><circle cx="816" cy="233" r="1"/><circle cx="860" cy="47" r="1.3"/><circle cx="485" cy="356" r="1.8"/><circle cx="66" cy="31" r="1.8"/><circle cx="718" cy="158" r="1.8"/><circle cx="591" cy="348" r="1.3"/><circle cx="291" cy="366" r="1.3"/><circle cx="908" cy="342" r="1.3"/><circle cx="23" cy="236" r="1.3"/><circle cx="172" cy="312" r="1"/><circle cx="505" cy="30" r="1"/><circle cx="786" cy="147" r="1"/><circle cx="756" cy="126" r="1.3"/><circle cx="400" cy="254" r="1"/><circle cx="170" cy="229" r="1.3"/><circle cx="562" cy="142" r="1"/><circle cx="838" cy="220" r="1.8"/><circle cx="285" cy="361" r="1.3"/><circle cx="367" cy="349" r="1.3"/><circle cx="980" cy="118" r="1"/><circle cx="84" cy="90" r="1"/></svg>
+  <svg class="sun" viewBox="-60 -60 120 120"><circle class="halo" r="58"/><circle r="30"/></svg>
+  <svg class="moon" viewBox="-60 -60 120 120"><circle r="24"/><path d="M0 -24A24 24 0 0 1 0 24A12 24 0 0 1 0 -24Z"/></svg>
+  <svg class="clouds" viewBox="0 0 1000 120" preserveAspectRatio="xMidYMid slice"><path d="M90 70a16 16 0 0 1 18-20 26 26 0 0 1 48-4 20 20 0 0 1 32 24zM640 44a13 13 0 0 1 15-16 21 21 0 0 1 39-3 16 16 0 0 1 26 19zM820 96a14 14 0 0 1 16-17 22 22 0 0 1 41-3 18 18 0 0 1 28 20z"/></svg>
+</div>
+
+<header class="intro">
+  <div>
+    <h1>Analyz 服務</h1>
+    <p id="clock">台灣時間</p>
+  </div>
+  <p class="overall" id="overall" role="status" data-state="loading">正在讀取狀態</p>
+</header>
+
+<!-- 同一個網站的服務是同一座大樓的樓層，獨立服務是房子。data-node 是訊號線的端點 -->
+<main class="town">
+  <svg class="hill" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="window-glow"><stop stop-color="#ffc861"/><stop offset="1" stop-color="#ffc861" stop-opacity="0"/></radialGradient></defs><path d="M0 90C120 20 220 70 330 60S520 0 640 50s220 50 360-20V200H0z"/></svg>
+  <svg class="wires" aria-hidden="true"></svg>
+  <section class="tower" aria-labelledby="tower-name" style="--wall:#8d4560">
+      <i class="shadow"></i>
+      <h2 id="tower-name">知世界</h2>
+      <ul>
+        <li class="service floor" data-service="website" data-node="home">
+          <button type="button" aria-expanded="false" aria-controls="card-home">
+            <span>首頁</span>
+            <svg class="win" viewBox="0 0 120 40" aria-hidden="true"><path d="M0 2h34v36H0zM43 2h34v36H43zM86 2h34v36H86z"/><path class="bar" d="M15.500 2h3v36h-3zM58.500 2h3v36h-3zM101.500 2h3v36h-3z"/></svg>
+          </button>
+          <div class="card" id="card-home">
+            <b>首頁</b>
+            <p>文章、筆記與生活紀錄</p>
+            <p class="state" data-state="loading">讀取中</p>
+            <a href="https://yao-chih.netlify.app/">開啟首頁</a>
+          </div>
+        </li>
+        <li class="service floor" data-service="closure" data-node="closure">
+          <button type="button" aria-expanded="false" aria-controls="card-closure">
+            <span>停班課地圖</span>
+            <svg class="win" viewBox="0 0 120 40" aria-hidden="true"><path d="M0 2h56v36H0zM64 2h56v36H64z"/><path class="bar" d="M26.500 2h3v36h-3zM0 18.500h56v3H0zM90.500 2h3v36h-3zM64 18.500h56v3H64z"/></svg>
+          </button>
+          <div class="card" id="card-closure">
+            <b>停班課地圖</b>
+            <p>全台各縣市的停班停課情形</p>
+            <p class="state" data-state="loading">讀取中</p>
+            <a href="https://yao-chih.netlify.app/map-of-work-and-school-closures-in-taiwan/">開啟停班課地圖</a>
+          </div>
+        </li>
+        <li class="service floor" data-service="speedtest" data-node="speedtest">
+          <button type="button" aria-expanded="false" aria-controls="card-speedtest">
+            <span>測速</span>
+            <svg class="win" viewBox="0 0 120 40" aria-hidden="true"><path d="M0 2h120v36H0z"/><path class="bar" d="M10 28h8v6h-8zM26 23h8v11h-8zM42 17h8v17h-8zM58 21h8v13h-8zM74 12h8v22h-8zM90 8h8v26h-8zM104 15h8v19h-8z"/></svg>
+          </button>
+          <div class="card" id="card-speedtest">
+            <b>測速</b>
+            <p>測試你連到知世界的網路速度</p>
+            <p class="state" data-state="loading">讀取中</p>
+            <a href="https://yao-chih.netlify.app/speedtest/">開啟測速</a>
+          </div>
+        </li>
+        <li class="service floor" data-service="website" data-node="portfolio">
+          <button type="button" aria-expanded="false" aria-controls="card-portfolio">
+            <span>作品集</span>
+            <svg class="win" viewBox="0 0 120 40" aria-hidden="true"><path d="M0 2h120v36H0z"/><path class="bar" d="M12 9h22v22H12zM48 9h16v22H48zM78 9h30v22H78z"/></svg>
+          </button>
+          <div class="card" id="card-portfolio">
+            <b>作品集</b>
+            <p>做過的專案與研究</p>
+            <p class="state" data-state="loading">讀取中</p>
+            <a href="https://yao-chih.netlify.app/portfolio/">開啟作品集</a>
+          </div>
+        </li>
+      </ul>
+      <div class="lobby" aria-hidden="true"></div>
+  </section>
+      <div class="service house counter" data-service="counter" data-node="counter" style="--wall:#bf6a4c">
+          <i class="shadow"></i>
+          <button type="button" aria-expanded="false" aria-controls="card-counter">
+            <svg viewBox="0 0 150 190" aria-hidden="true"><path class="wall" d="M34 74h82v116h-82z"/><path class="left" d="M34 74h16v116h-16z"/><path class="right" d="M116 74h-16v116h16z"/><path class="roof" d="M24 76 75 26l51 50z"/><path class="roof" d="M73.500 4h3v26h-3z"/><circle class="sign" cx="75" cy="58" r="9"/><path class="roof" d="M74 51h2v8h-2zM75 57h6v2h-6z"/><g class="win"><circle class="glow" cx="75" cy="122" r="72"/><path d="M46 90h58v32H46z"/><path class="bar" d="M63 90h4v32h-4zM83 90h4v32h-4z"/></g></svg>
+            <span>計數器</span>
+          </button>
+          <div class="card" id="card-counter">
+            <b>計數器</b>
+            <p>統計知世界的瀏覽次數。</p>
+            <p class="state" data-state="loading">讀取中</p>
+          </div>
+      </div>
+      <div class="service house closure_backup" data-service="closure_backup" data-node="closure_backup" style="--wall:#4f7f86">
+          <i class="shadow"></i>
+          <button type="button" aria-expanded="false" aria-controls="card-closure_backup">
+            <svg viewBox="0 0 150 190" aria-hidden="true"><path class="wall" d="M18 92h114v98h-114z"/><path class="left" d="M18 92h23v98h-23z"/><path class="right" d="M132 92h-23v98h23z"/><path class="roof" d="M8 94V78l134-26v42z"/><path class="sign" d="m32 68 64-13 4 11-64 13z"/><path class="roof" d="M73.500 20h3v44h-3zM64 26h22v3H64z"/><g class="win"><circle class="glow" cx="75" cy="122" r="72"/><path d="M38 104h74v32H38z"/><path class="bar" d="M73 104h4v32h-4z"/></g></svg>
+            <span>停班課備援</span>
+          </button>
+          <div class="card" id="card-closure_backup">
+            <b>停班課備援</b>
+            <p>停班課地圖的主要來源無法使用時，由這裡接手。</p>
+            <p class="state" data-state="loading">讀取中</p>
+          </div>
+      </div>
+      <div class="service house harvest" data-service="harvest" data-node="harvest" style="--wall:#9c3a3f">
+          <i class="shadow"></i>
+          <button type="button" aria-expanded="false" aria-controls="card-harvest">
+            <svg viewBox="0 0 150 190" aria-hidden="true"><path class="roof" d="M114 72a16 16 0 0 1 32 0z"/><path class="silo" d="M114 72h32v118h-32z"/><path class="wall" d="M10 92h104v98h-104z"/><path class="left" d="M10 92h21v98h-21z"/><path class="right" d="M114 92h-21v98h21z"/><path class="roof" d="M2 96 22 56 62 34l40 22 20 40z"/><g class="win"><circle class="glow" cx="75" cy="122" r="72"/><path d="M50 62h24v20H50zM34 104h56v32H34z"/><path class="bar" d="M60 104h4v32h-4z"/></g></svg>
+            <span>Harvest</span>
+          </button>
+          <div class="card" id="card-harvest">
+            <b>Harvest</b>
+            <p>個人資料平台，登入後才能使用。</p>
+            <p class="state" data-state="loading">讀取中</p>
+          </div>
+      </div>
+</main>
+
+<footer>
+  <nav aria-label="個人連結">
+    <a href="https://github.com/Josh-test-lab" rel="me">GitHub</a>
+    <a href="https://www.linkedin.com/in/yao-chih" rel="me">LinkedIn</a>
+  </nav>
+  <p id="updated">狀態大約每 30 分鐘檢查一次。</p>
+  <noscript><p>開啟 JavaScript 才能顯示狀態，連結仍可正常使用。</p></noscript>
+</footer>
+</body>
+</html>

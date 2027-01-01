@@ -1,0 +1,233 @@
+/* 整頁就是一幅街景；天空、牆面與影子的變數由 sky.js 依台灣時間更新，預設值為傍晚 */
+:root {
+  color-scheme: dark;
+  --ground: #24132c;
+  --dark: #1a0c22;
+  --ink: #fbf3f7;
+  --soft: #cbb7d1;
+  --lit: #ffc861;
+  --ok: #7fe0a6;
+  --down: #ff9488;
+  --maintenance: #9cc6ff;
+  --unknown: #cbb7d1;
+}
+* { box-sizing: border-box; min-width: 0; }
+body {
+  --sky-top: #2a4a78;
+  --sky-low: #e0836a;
+  --hill: #553a66;
+  --tint: #4a2a5a;
+  --tint-amount: 26%;
+  --stars: .1;
+  --glow: .8;
+  --shade-left: .1;
+  --shade-right: .3;
+  --shadow-skew: 0deg;
+  --shadow-length: .6;
+  --shadow-power: .2;
+  --road: 46px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  overflow-x: clip;
+  background: linear-gradient(var(--sky-top), var(--sky-low) 88%);
+  color: var(--ink);
+  font: 16px/1.55 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+a { color: inherit; }
+p, h1, h2, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--lit); outline-offset: 3px; }
+
+.sky { position: absolute; inset: 0; overflow: hidden; }
+.sky svg { position: absolute; top: 0; left: 0; }
+.stars { width: 100%; height: 70%; fill: #fff; opacity: var(--stars); }
+.sun, .moon { width: 120px; height: 120px; margin: -60px 0 0 -60px; }
+.sun { fill: #ffe9ad; }
+.sun .halo { opacity: .25; }
+.moon circle { fill: #fff; opacity: .1; }
+.moon path { fill: #fff4d6; }
+.sky .clouds { top: 24%; width: 100%; height: 130px; fill: color-mix(in oklab, var(--sky-low), #fff 45%); opacity: .5; }
+
+.intro {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 32px;
+  padding: clamp(22px, 4vh, 44px) clamp(20px, 4vw, 56px) 0;
+  color: #fff;
+}
+h1 { font-size: clamp(34px, 4.4vw, 54px); line-height: 1.1; font-weight: 800; }
+#clock { margin-top: 6px; font-variant-numeric: tabular-nums; }
+.overall { display: inline-flex; align-items: center; gap: 10px; padding: 9px 16px; border-radius: 6px; background: var(--ground); font-weight: 700; }
+
+/* 街道：寬畫面由左到右是計數器、大樓、備援、Harvest */
+.town {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr minmax(270px, 1.7fr) 1fr 1fr;
+  align-items: end;
+  gap: clamp(20px, 5vw, 84px);
+  margin-top: auto;
+  padding: 90px clamp(20px, 5vw, 90px) var(--road);
+}
+.hill, .town::before { z-index: -1; }
+.hill { position: absolute; left: 0; bottom: var(--road); width: 100%; height: 210px; fill: var(--hill); }
+.town::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--road);
+  background: color-mix(in oklab, #8a6a86, var(--tint) calc(var(--tint-amount) * 1.5));
+}
+.counter { order: -1; }
+.shadow {
+  position: absolute;
+  top: 100%;
+  left: 8%;
+  width: 84%;
+  height: var(--road);
+  background: linear-gradient(var(--dark), #1a0c2255);
+  opacity: var(--shadow-power);
+  transform: skewX(var(--shadow-skew)) scaleY(var(--shadow-length));
+  transform-origin: top;
+}
+
+/* 大樓 */
+.tower { position: relative; width: 100%; max-width: 380px; justify-self: center; }
+.tower h2 {
+  position: relative;
+  width: max-content;
+  margin: 0 auto 20px;
+  padding: 5px 22px 7px;
+  border: 3px solid var(--lit);
+  border-radius: 6px;
+  background: var(--ground);
+  color: var(--lit);
+  font-size: 30px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+/* 屋頂招牌的兩根支架 */
+.tower h2::after { content: ""; position: absolute; top: calc(100% + 3px); left: 22%; right: 22%; height: 20px; border: solid color-mix(in oklab, #402347, var(--tint) var(--tint-amount)); border-width: 0 5px; }
+.tower ul, .lobby {
+  background:
+    linear-gradient(90deg, rgb(26 12 34 / var(--shade-left)) 12%, transparent 12% 88%, rgb(26 12 34 / var(--shade-right)) 88%),
+    color-mix(in oklab, var(--wall), var(--tint) var(--tint-amount));
+}
+.tower ul { border-top: 14px solid color-mix(in oklab, #402347, var(--tint) var(--tint-amount)); }
+.floor { border-bottom: 5px solid color-mix(in oklab, #402347, var(--tint) var(--tint-amount)); }
+.floor button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 13px 14%; }
+.floor button span { flex: none; }
+.floor .win { flex: 1; max-width: 130px; filter: drop-shadow(0 0 14px rgb(255 200 97 / calc(var(--glow) * .7))); }
+.lobby { position: relative; height: 54px; }
+.lobby::after { content: ""; position: absolute; inset: 10px 38% 0; border-radius: 4px 4px 0 0; background: linear-gradient(90deg, transparent 48%, var(--wall) 48% 52%, transparent 52%), var(--ground); }
+
+/* 房子 */
+.house { position: relative; width: 100%; max-width: 190px; justify-self: center; }
+.house button { position: relative; display: block; width: 100%; }
+.house button svg { display: block; width: 100%; overflow: visible; }
+.service button span { padding: 2px 10px; border-radius: 4px; background: var(--ground); font-size: 15px; font-weight: 700; white-space: nowrap; }
+.house button span { position: absolute; bottom: 7%; left: 50%; translate: -50%; }
+.wall { fill: color-mix(in oklab, var(--wall), var(--tint) var(--tint-amount)); }
+.silo { fill: color-mix(in oklab, #b9a3ad, var(--tint) var(--tint-amount)); }
+.roof { fill: color-mix(in oklab, #402347, var(--tint) var(--tint-amount)); }
+.sign { fill: color-mix(in oklab, #f2c9a0, var(--tint) var(--tint-amount)); }
+.left, .right { fill: var(--dark); }
+.left { opacity: var(--shade-left); }
+.right { opacity: var(--shade-right); }
+
+/* 窗戶顏色就是狀態 */
+.win { fill: #7d6d83; overflow: visible; }
+.win .bar { fill: var(--ground); }
+.win .glow { fill: url(#window-glow); opacity: 0; }
+[data-state="ok"] .win { fill: var(--lit); }
+[data-state="ok"] .win .glow { opacity: calc(var(--glow) * .55); }
+[data-state="maintenance"] .win { fill: var(--maintenance); }
+[data-state="down"] .win { fill: var(--dark); stroke: var(--down); stroke-width: 4; }
+[data-state="down"] .win .bar { fill: var(--down); stroke: none; }
+[data-state="down"] .win .glow { stroke: none; }
+.service:not([data-state="ok"]) .win { filter: none; }
+
+/* 訊號線 */
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.wires path { fill: none; stroke: var(--ground); stroke-width: 3; }
+.wires circle { fill: var(--ground); }
+.wires .pulse { fill: var(--lit); stroke: var(--ground); stroke-width: 2; }
+.wires [data-state="down"] path { stroke: var(--down); stroke-dasharray: 7 7; }
+.wires [data-state="maintenance"] path { stroke: var(--maintenance); }
+.wires [data-state="unknown"] path { stroke: var(--unknown); stroke-dasharray: 3 7; }
+
+/* 資訊卡：滑過、鍵盤焦點或點擊時出現；外圍的透明邊框讓滑鼠移過去時不會中斷 */
+.service { position: relative; }
+.card {
+  position: absolute;
+  z-index: 5;
+  bottom: 100%;
+  left: 50%;
+  display: none;
+  width: 264px;
+  padding: 16px 18px;
+  translate: -50%;
+  border: 10px solid transparent;
+  border-radius: 18px;
+  background: var(--ground) padding-box;
+  line-height: 1.5;
+}
+.card b { font-size: 19px; }
+.card p { margin-top: 4px; color: var(--soft); font-size: 15px; }
+.card a { display: block; margin-top: 12px; padding: 9px 14px; border-radius: 6px; background: var(--lit); color: var(--ground); font-weight: 700; text-align: center; text-decoration: none; }
+.card a:hover { background: #ffd98d; }
+.service.open, .service:focus-within { z-index: 4; }
+.service.open .card, .service:focus-within .card { display: block; }
+.service.open button span, .service:hover button span, .service:focus-within button span { background: var(--lit); color: var(--ground); }
+@media (hover: hover) {
+  .service:hover { z-index: 6; }
+  .service:hover .card { display: block; z-index: 7; }
+}
+.card .state { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: var(--unknown); font-weight: 700; }
+.card .state[data-state="ok"] { color: var(--ok); }
+.card .state[data-state="down"] { color: var(--down); }
+.card .state[data-state="maintenance"] { color: var(--maintenance); }
+
+/* 燈號用不同形狀區分，不只靠顏色 */
+:is(.state, .overall)::before { content: ""; flex: none; width: 11px; height: 11px; border: 2px solid currentColor; border-radius: 50%; }
+.overall[data-state="ok"]::before { color: var(--ok); }
+.overall[data-state="down"]::before { color: var(--down); }
+.overall[data-state="maintenance"]::before { color: var(--maintenance); }
+:is(.state, .overall)[data-state="ok"]::before { background: currentColor; }
+:is(.state, .overall)[data-state="down"]::before { border-radius: 0; background: currentColor; rotate: 45deg; }
+:is(.state, .overall)[data-state="maintenance"]::before { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+
+footer { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 32px; padding: 14px clamp(20px, 4vw, 56px); background: var(--ground); color: var(--soft); font-size: 15px; }
+footer nav { display: flex; gap: 26px; color: var(--ink); font-size: 17px; font-weight: 700; }
+footer nav a { padding: 8px 0; text-underline-offset: 5px; }
+
+@media (min-width: 821px) {
+  /* 大樓的卡片放在右側，不擋住其他樓層 */
+  .floor .card { bottom: auto; top: 50%; left: calc(100% - 12%); translate: 0 -50%; }
+}
+@media (max-width: 820px) {
+  .town { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 12px; padding: 84px 14px var(--road); }
+  .tower { grid-column: 1 / -1; width: 68%; max-width: 340px; margin-bottom: 92px; }
+  .tower .shadow { height: 32px; }
+  /* 備援移到右邊，訊號線才能從大樓兩側分開接下來 */
+  .counter { order: 0; }
+  .closure_backup { order: 1; }
+  .floor button { padding-inline: 12%; }
+  .floor .win { flex: none; width: 30%; }
+  /* 大樓自己的路面 */
+  .tower::before { content: ""; position: absolute; top: 100%; left: 50%; width: 100vw; height: 32px; translate: -50%; background: color-mix(in oklab, #8a6a86, var(--tint) calc(var(--tint-amount) * 1.5)); }
+  .hill { bottom: auto; top: 200px; height: 360px; }
+  .house { max-width: 150px; }
+  .house button span { padding: 1px 7px; font-size: 14px; }
+  .counter .card { left: 0; translate: 0; }
+  .closure_backup .card { right: 0; left: auto; translate: 0; }
+}
