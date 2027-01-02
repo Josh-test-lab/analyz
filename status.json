@@ -1,0 +1,29 @@
+{
+  "updated_at": "2027-01-02T16:12:50.022Z",
+  "services": {
+    "website": {
+      "status": "ok",
+      "checked_at": "2027-01-02T16:12:48.044Z"
+    },
+    "speedtest": {
+      "status": "ok",
+      "checked_at": "2027-01-02T16:12:48.111Z"
+    },
+    "closure": {
+      "status": "ok",
+      "checked_at": "2027-01-02T16:12:50.022Z"
+    },
+    "closure_backup": {
+      "status": "ok",
+      "checked_at": "2027-01-02T16:12:48.302Z"
+    },
+    "counter": {
+      "status": "ok",
+      "checked_at": "2027-01-02T16:12:47.898Z"
+    },
+    "harvest": {
+      "status": "ok",
+      "checked_at": "2027-01-02T16:12:48.449Z"
+    }
+  }
+}
